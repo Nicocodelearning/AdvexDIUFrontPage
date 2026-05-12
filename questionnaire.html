@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="page_title">Créer mon DIU | ADVEX</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wizard-section { padding: 80px 0; background: var(--light); }
+    .wizard-card {
+      max-width: 980px; margin: 0 auto; background: var(--white);
+      border: 1px solid var(--border); border-radius: 28px;
+      padding: 42px; box-shadow: 0 24px 60px rgba(0,0,0,.07);
+    }
+    .property-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+      margin-top: 30px;
+    }
+    .property-option {
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+      background: #fafafa; cursor: pointer; transition: .2s ease;
+    }
+    .property-option:hover, .property-option.active {
+      border-color: var(--yellow); background: #fff8e5; transform: translateY(-2px);
+    }
+    .property-option h3 { margin-bottom: 8px; }
+    .property-option p { color: var(--text); }
+    .hidden { display: none !important; }
+    .result-box {
+      margin-top: 28px; border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; background: var(--dark); color: white;
+    }
+    .result-box p { color: rgba(255,255,255,.8); }
+    .price { font-size: 2rem; font-weight: 800; color: var(--yellow); margin-top: 8px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display:block; font-weight:700; margin-bottom:8px; }
+    .field input, .field select, .field textarea {
+      width:100%; padding:14px 16px; border:1px solid var(--border);
+      border-radius: 12px; font: inherit; background: white;
+    }
+    .field input.invalid, .field textarea.invalid, .field select.invalid { border-color: #c62828; }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .error-msg {
+      display: block;
+      color: #c62828;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 6px;
+      min-height: 1.1em;
+    }
+    .error-msg:empty { display:none; }
+    .sub-question {
+      margin-top: 24px; padding: 24px; border: 1px solid var(--border);
+      border-radius: 20px; background: #fafafa;
+    }
+    .radio-group { display: grid; gap: 10px; margin-top: 12px; }
+    .radio-line { display:flex; gap:10px; align-items:flex-start; }
+    details {
+      margin-top: 24px; border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; background: #fafafa;
+    }
+    summary { cursor: pointer; padding: 18px 20px; font-weight: 700; background: #f3f3f3; }
+    .terms-content { padding: 24px; max-height: 380px; overflow-y: auto; color: var(--text); }
+    .terms-content h3 { margin-bottom: 18px; color: var(--dark); }
+    .terms-content h4 { margin: 22px 0 8px; color: var(--dark); font-size: 1rem; }
+    .terms-content p { margin-bottom: 10px; }
+    .terms-content ul, .terms-content ol { margin: 8px 0 14px 22px; }
+    .terms-content li { margin-bottom: 6px; }
+    .checkbox-row { margin-top: 20px; display:flex; align-items:flex-start; gap:12px; }
+    .checkbox-row input { margin-top: 4px; }
+    .form-actions { margin-top: 30px; display:flex; gap:12px; flex-wrap:wrap; }
+    .divider { height:1px; background: var(--border); margin: 38px 0; }
+    @media (max-width: 768px) {
+      .wizard-card { padding: 28px; }
+      .property-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo-link">
+      <img src="assets/logo-advex.svg" alt="ADVEX" class="logo-img" />
+    </a>
+
+    <div class="header-actions">
+      <div class="lang-switch" aria-label="Choix de langue">
+        <button type="button" class="lang-btn active" data-lang="fr">FR</button>
+        <button type="button" class="lang-btn" data-lang="nl">NL</button>
+      </div>
+      <a href="index.html" class="btn-secondary" data-i18n="back">← Retour</a>
+    </div>
+  </div>
+</header>
+
+<section class="wizard-section">
+  <div class="container">
+    <div class="wizard-card">
+      <p class="section-label" data-i18n="label_create">Créer mon DIU</p>
+      <h1 style="font-size:clamp(2rem,4vw,3.4rem); margin-bottom:16px;" data-i18n="main_title">
+        Quel type de bien concerne votre demande ?
+      </h1>
+      <p class="hero-text" style="font-size:1rem; margin-bottom:0;" data-i18n="intro">
+        Sélectionnez le type de bien. Le prix ou l’information de devis s’affichera ensuite.
+      </p>
+
+      <div class="property-grid">
+        <div class="property-option" data-type="appartement">
+          <h3 data-i18n="apartment_title">Appartement</h3>
+          <p data-i18n="apartment_text">DIU pour un appartement individuel.</p>
+        </div>
+        <div class="property-option" data-type="maison">
+          <h3 data-i18n="house_title">Maison</h3>
+          <p data-i18n="house_text">DIU pour une maison unifamiliale.</p>
+        </div>
+        <div class="property-option" data-type="immeuble">
+          <h3 data-i18n="building_title">Immeuble d’habitation</h3>
+          <p data-i18n="building_text">DIU pour communs, unités ou combinaison des deux.</p>
+        </div>
+        <div class="property-option" data-type="autres">
+          <h3 data-i18n="other_title">Autres</h3>
+          <p data-i18n="other_text">Bâtiment industriel, commerce, bureau, cas spécifique...</p>
+        </div>
+      </div>
+
+      <div id="buildingQuestions" class="sub-question hidden">
+        <h3 data-i18n="building_precision">Précisions pour l’immeuble d’habitation</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="unitCount" data-i18n="unit_count">Combien d’unités ?</label>
+            <input type="number" id="unitCount" min="1" value="1">
+          </div>
+          <div class="field">
+            <label data-i18n="scope_label">Type de DIU demandé</label>
+            <div class="radio-group">
+              <label class="radio-line"><input type="radio" name="buildingScope" value="commons" checked><span data-i18n="scope_commons">Juste les communs</span></label>
+              <label class="radio-line"><input type="radio" name="buildingScope" value="commons_units"><span data-i18n="scope_commons_units">Communs + unités</span></label>
+              <label class="radio-line"><input type="radio" name="buildingScope" value="units_only"><span data-i18n="scope_units">Juste les unités</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="otherQuestions" class="sub-question hidden">
+        <h3 data-i18n="describe_title">Décrivez votre bâtiment ou votre demande</h3>
+        <div class="field">
+          <label for="otherDescription" data-i18n="description">Description</label>
+          <textarea id="otherDescription" data-placeholder-fr="Exemple : commerce avec logement, bâtiment industriel, bureaux, situation particulière..." data-placeholder-nl="Voorbeeld: handelspand met woning, industrieel gebouw, kantoren, specifieke situatie..."></textarea>
+        </div>
+      </div>
+
+      <div id="priceBox" class="result-box hidden">
+        <h3 id="priceTitle">Prix estimatif</h3>
+        <div id="priceValue" class="price"></div>
+        <p id="priceText"></p>
+      </div>
+
+      <div id="contactBlock" class="hidden">
+        <div class="divider"></div>
+
+        <h2 style="font-size:clamp(1.7rem,3vw,2.4rem); margin-bottom:10px;" data-i18n="contact_title">Vos coordonnées</h2>
+        <p style="color:var(--text);" data-i18n="contact_intro">
+          Complétez vos informations. ADVEX analysera votre demande et vous transmettra un devis ou une facture.
+        </p>
+
+        <form id="requestForm" novalidate>
+          <h3 style="margin-top:30px;" data-i18n="contact_person">Personne de contact</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="name">Nom *</label>
+              <input id="contactNom" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="firstname">Prénom *</label>
+              <input id="contactPrenom" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="email">Email *</label>
+              <input id="contactEmail" type="email" required data-validation="email">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="phone">Téléphone *</label>
+              <input id="contactTel" type="tel" inputmode="tel" pattern="^\\+?[0-9 ]{6,20}$" required data-validation="phone">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field full">
+              <label data-i18n="street">Rue et numéro *</label>
+              <input id="contactRue" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="postal">Code postal *</label>
+              <input id="contactCp" type="text" inputmode="numeric" pattern="^[0-9]{4}$" maxlength="4" required data-validation="postal">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="city">Ville *</label>
+              <input id="contactVille" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 data-i18n="billing_address">Adresse de facturation</h3>
+
+          <label class="checkbox-row" style="margin-top:12px;">
+            <input id="sameBilling" type="checkbox">
+            <span data-i18n="same_billing">Identique à la personne de contact</span>
+          </label>
+
+          <div class="form-grid">
+            <div class="field">
+              <label data-i18n="billing_name">Nom / Nom de la société *</label>
+              <input id="billingNom" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="billing_firstname">Prénom / Raison sociale *</label>
+              <input id="billingPrenom" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="vat">Numéro de TVA</label>
+              <input id="billingTva" type="text">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="email">Email *</label>
+              <input id="billingEmail" type="email" required data-validation="email">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="phone">Téléphone *</label>
+              <input id="billingTel" type="tel" inputmode="tel" pattern="^\\+?[0-9 ]{6,20}$" required data-validation="phone">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field full">
+              <label data-i18n="street">Rue et numéro *</label>
+              <input id="billingRue" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="postal">Code postal *</label>
+              <input id="billingCp" type="text" inputmode="numeric" pattern="^[0-9]{4}$" maxlength="4" required data-validation="postal">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field">
+              <label data-i18n="city">Ville *</label>
+              <input id="billingVille" type="text" required data-validation="required">
+              <span class="error-msg"></span>
+            </div>
+            <div class="field full">
+              <label data-i18n="remarks">Remarques éventuelles</label>
+              <textarea></textarea>
+            </div>
+          </div>
+
+          <details>
+            <summary data-i18n="terms_summary">Consulter les conditions générales</summary>
+            <div class="terms-content">
+              <h3 data-i18n="terms_title">Conditions générales – Service de constitution d’un DIU</h3>
+
+              <h4 data-i18n="terms_h1">1. Objet de la mission</h4>
+              <p data-i18n="terms_1">ADVEX SRL propose un service de constitution de Dossiers d’Intervention Ultérieure (DIU) sur la base des informations et documents transmis par le client.</p>
+              <p data-i18n="terms_1b">La mission d’ADVEX consiste notamment à analyser les documents fournis, structurer les informations reçues, compiler les éléments utiles et établir un DIU sous une forme claire et exploitable.</p>
+
+              <h4 data-i18n="terms_h2">2. Informations fournies par le client</h4>
+              <p data-i18n="terms_2">Le client s’engage à transmettre à ADVEX des informations exactes, complètes et sincères, ainsi que tous les documents techniques utiles à la constitution du DIU.</p>
+              <p data-i18n="terms_2b">Le client demeure seul responsable de l’exactitude des informations transmises, de la complétude des documents fournis et de la pertinence des éléments communiqués.</p>
+
+              <h4 data-i18n="terms_h3">3. Limitation de responsabilité</h4>
+              <p data-i18n="terms_3">ADVEX établit le DIU exclusivement sur la base des documents et informations transmis par le client.</p>
+              <ul>
+                <li data-i18n="terms_3a">ADVEX ne pourra être tenue responsable de l’absence de documents non transmis.</li>
+                <li data-i18n="terms_3b">ADVEX ne pourra être tenue responsable d’informations erronées, incomplètes ou obsolètes.</li>
+                <li data-i18n="terms_3c">ADVEX ne pourra être tenue responsable d’erreurs ou omissions contenues dans les documents fournis.</li>
+                <li data-i18n="terms_3d">ADVEX ne pourra être tenue responsable du caractère incomplet du DIU résultant d’un manque d’informations.</li>
+              </ul>
+              <p data-i18n="terms_3e">La responsabilité d’ADVEX est strictement limitée à la correcte compilation et structuration des éléments reçus.</p>
+
+              <h4 data-i18n="terms_h4">4. Demande de devis</h4>
+              <p data-i18n="terms_4">L’envoi du formulaire de demande ne constitue ni une commande ferme ni un engagement contractuel de la part d’ADVEX. Après réception des informations communiquées, ADVEX analysera la demande et transmettra au client un devis ou une facture correspondant au service demandé.</p>
+
+              <h4 data-i18n="terms_h5">5. Paiement</h4>
+              <p data-i18n="terms_5">La mission ne débute qu’après réception du paiement intégral de la facture émise par ADVEX, sauf accord écrit contraire.</p>
+
+              <h4 data-i18n="terms_h6">6. Transmission du lien sécurisé</h4>
+              <p data-i18n="terms_6">Après réception du paiement, ADVEX transmettra au client un lien sécurisé lui permettant de compléter les informations relatives au bien, de téléverser les documents nécessaires et de transmettre définitivement son dossier.</p>
+
+              <h4 data-i18n="terms_h7">7. Délai de réalisation</h4>
+              <p data-i18n="terms_7">Le délai de réalisation commence à courir à compter de la réception du paiement intégral et de l’ensemble des informations et documents nécessaires. Tout retard dans la transmission des éléments demandés entraîne automatiquement un report du délai de réalisation.</p>
+
+              <h4 data-i18n="terms_h8">8. Données à caractère personnel</h4>
+              <p data-i18n="terms_8">Le client autorise expressément ADVEX à collecter, traiter et conserver les données personnelles communiquées dans le cadre de la présente mission.</p>
+              <p data-i18n="terms_8b">Ces données sont utilisées exclusivement pour l’analyse de la demande, l’établissement du devis et de la facturation, la constitution du DIU et la communication avec le client.</p>
+              <p data-i18n="terms_8c">Les données ne sont conservées que pendant la durée nécessaire à la réalisation de la mission et au respect des obligations légales d’ADVEX.</p>
+
+              <h4 data-i18n="terms_h9">9. Droit applicable et juridiction compétente</h4>
+              <p data-i18n="terms_9">Les présentes conditions générales sont soumises au droit belge. En cas de litige, les tribunaux de l’arrondissement judiciaire de Bruxelles sont seuls compétents.</p>
+            </div>
+          </details>
+
+          <label class="checkbox-row">
+            <input id="termsCheck" type="checkbox" required>
+            <span data-i18n="terms_accept">Je reconnais avoir pris connaissance et accepter les conditions générales, y compris l’autorisation donnée à ADVEX de traiter mes données personnelles dans le cadre de la constitution de mon DIU.</span>
+          </label>
+          <span id="termsError" class="error-msg"></span>
+
+          <div class="form-actions">
+            <button type="submit" class="btn" data-i18n="submit">Envoyer ma demande</button>
+            <a href="index.html" class="btn-secondary" data-i18n="cancel">Annuler</a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© ADVEX — <span data-i18n="footer_activity">Coordination Sécurité & Santé</span></p>
+    <p><a href="mailto:info@advex.be">info@advex.be</a> · <span data-i18n="footer_diu">DIU · Dossier d’Intervention Ultérieure</span></p>
+  </div>
+</footer>
+
+<script>
+  const translations = {
+    fr: {
+      page_title: "Créer mon DIU | ADVEX",
+      back: "← Retour",
+      label_create: "Créer mon DIU",
+      main_title: "Quel type de bien concerne votre demande ?",
+      intro: "Sélectionnez le type de bien. Le prix ou l’information de devis s’affichera ensuite.",
+      apartment_title: "Appartement",
+      apartment_text: "DIU pour un appartement individuel.",
+      house_title: "Maison",
+      house_text: "DIU pour une maison unifamiliale.",
+      building_title: "Immeuble d’habitation",
+      building_text: "DIU pour communs, unités ou combinaison des deux.",
+      other_title: "Autres",
+      other_text: "Bâtiment industriel, commerce, bureau, cas spécifique...",
+      building_precision: "Précisions pour l’immeuble d’habitation",
+      unit_count: "Combien d’unités ?",
+      scope_label: "Type de DIU demandé",
+      scope_commons: "Juste les communs",
+      scope_commons_units: "Communs + unités",
+      scope_units: "Juste les unités",
+      describe_title: "Décrivez votre bâtiment ou votre demande",
+      description: "Description",
+      price_title: "Prix estimatif",
+      custom_quote: "Devis sur mesure",
+      on_request: "Sur demande",
+      apartment_price_text: "Ce tarif concerne un DIU pour un appartement individuel.",
+      house_price_text: "Ce tarif concerne un DIU pour une maison unifamiliale.",
+      custom_quote_text: "Décrivez votre bâtiment ou votre situation. ADVEX analysera votre demande et vous fournira un devis adapté.",
+      units_basis: "calculé sur base de",
+      units_word: "unité(s).",
+      contact_title: "Vos coordonnées",
+      contact_intro: "Complétez vos informations. ADVEX analysera votre demande et vous transmettra un devis ou une facture.",
+      contact_person: "Personne de contact",
+      name: "Nom *",
+      firstname: "Prénom *",
+      email: "Email *",
+      phone: "Téléphone *",
+      street: "Rue et numéro *",
+      postal: "Code postal *",
+      city: "Ville *",
+      billing_address: "Adresse de facturation",
+      same_billing: "Identique à la personne de contact",
+      billing_name: "Nom / Nom de la société *",
+      billing_firstname: "Prénom / Raison sociale *",
+      vat: "Numéro de TVA",
+      remarks: "Remarques éventuelles",
+      terms_summary: "Consulter les conditions générales",
+      terms_title: "Conditions générales – Service de constitution d’un DIU",
+      terms_h1: "1. Objet de la mission",
+      terms_1: "ADVEX SRL propose un service de constitution de Dossiers d’Intervention Ultérieure (DIU) sur la base des informations et documents transmis par le client.",
+      terms_1b: "La mission d’ADVEX consiste notamment à analyser les documents fournis, structurer les informations reçues, compiler les éléments utiles et établir un DIU sous une forme claire et exploitable.",
+      terms_h2: "2. Informations fournies par le client",
+      terms_2: "Le client s’engage à transmettre à ADVEX des informations exactes, complètes et sincères, ainsi que tous les documents techniques utiles à la constitution du DIU.",
+      terms_2b: "Le client demeure seul responsable de l’exactitude des informations transmises, de la complétude des documents fournis et de la pertinence des éléments communiqués.",
+      terms_h3: "3. Limitation de responsabilité",
+      terms_3: "ADVEX établit le DIU exclusivement sur la base des documents et informations transmis par le client.",
+      terms_3a: "ADVEX ne pourra être tenue responsable de l’absence de documents non transmis.",
+      terms_3b: "ADVEX ne pourra être tenue responsable d’informations erronées, incomplètes ou obsolètes.",
+      terms_3c: "ADVEX ne pourra être tenue responsable d’erreurs ou omissions contenues dans les documents fournis.",
+      terms_3d: "ADVEX ne pourra être tenue responsable du caractère incomplet du DIU résultant d’un manque d’informations.",
+      terms_3e: "La responsabilité d’ADVEX est strictement limitée à la correcte compilation et structuration des éléments reçus.",
+      terms_h4: "4. Demande de devis",
+      terms_4: "L’envoi du formulaire de demande ne constitue ni une commande ferme ni un engagement contractuel de la part d’ADVEX. Après réception des informations communiquées, ADVEX analysera la demande et transmettra au client un devis ou une facture correspondant au service demandé.",
+      terms_h5: "5. Paiement",
+      terms_5: "La mission ne débute qu’après réception du paiement intégral de la facture émise par ADVEX, sauf accord écrit contraire.",
+      terms_h6: "6. Transmission du lien sécurisé",
+      terms_6: "Après réception du paiement, ADVEX transmettra au client un lien sécurisé lui permettant de compléter les informations relatives au bien, de téléverser les documents nécessaires et de transmettre définitivement son dossier.",
+      terms_h7: "7. Délai de réalisation",
+      terms_7: "Le délai de réalisation commence à courir à compter de la réception du paiement intégral et de l’ensemble des informations et documents nécessaires. Tout retard dans la transmission des éléments demandés entraîne automatiquement un report du délai de réalisation.",
+      terms_h8: "8. Données à caractère personnel",
+      terms_8: "Le client autorise expressément ADVEX à collecter, traiter et conserver les données personnelles communiquées dans le cadre de la présente mission.",
+      terms_8b: "Ces données sont utilisées exclusivement pour l’analyse de la demande, l’établissement du devis et de la facturation, la constitution du DIU et la communication avec le client.",
+      terms_8c: "Les données ne sont conservées que pendant la durée nécessaire à la réalisation de la mission et au respect des obligations légales d’ADVEX.",
+      terms_h9: "9. Droit applicable et juridiction compétente",
+      terms_9: "Les présentes conditions générales sont soumises au droit belge. En cas de litige, les tribunaux de l’arrondissement judiciaire de Bruxelles sont seuls compétents.",
+      terms_accept: "Je reconnais avoir pris connaissance et accepter les conditions générales, y compris l’autorisation donnée à ADVEX de traiter mes données personnelles dans le cadre de la constitution de mon DIU.",
+      submit: "Envoyer ma demande",
+      cancel: "Annuler",
+      footer_activity: "Coordination Sécurité & Santé",
+      footer_diu: "DIU · Dossier d’Intervention Ultérieure",
+      err_required: "Requis",
+      err_email: "Veuillez entrer un mail correct",
+      err_phone: "Veuillez entrer un tel correct",
+      err_postal: "Veuillez entrer un code postal belge (4 chiffres)",
+      err_terms: "Vous devez accepter les conditions générales."
+    },
+    nl: {
+      page_title: "Mijn PID aanmaken | ADVEX",
+      back: "← Terug",
+      label_create: "Mijn PID aanmaken",
+      main_title: "Op welk type pand heeft uw aanvraag betrekking?",
+      intro: "Selecteer het type pand. De prijs of de informatie over een offerte verschijnt daarna.",
+      apartment_title: "Appartement",
+      apartment_text: "PID voor een individueel appartement.",
+      house_title: "Woning",
+      house_text: "PID voor een eengezinswoning.",
+      building_title: "Woongebouw",
+      building_text: "PID voor gemene delen, units of een combinatie van beide.",
+      other_title: "Andere",
+      other_text: "Industrieel gebouw, handelszaak, kantoor, specifieke situatie...",
+      building_precision: "Details voor het woongebouw",
+      unit_count: "Hoeveel units?",
+      scope_label: "Gevraagd type PID",
+      scope_commons: "Enkel de gemene delen",
+      scope_commons_units: "Gemene delen + units",
+      scope_units: "Enkel de units",
+      describe_title: "Beschrijf uw gebouw of aanvraag",
+      description: "Beschrijving",
+      price_title: "Richtprijs",
+      custom_quote: "Offerte op maat",
+      on_request: "Op aanvraag",
+      apartment_price_text: "Dit tarief geldt voor een PID voor een individueel appartement.",
+      house_price_text: "Dit tarief geldt voor een PID voor een eengezinswoning.",
+      custom_quote_text: "Beschrijf uw gebouw of situatie. ADVEX analyseert uw aanvraag en bezorgt u een aangepaste offerte.",
+      units_basis: "berekend op basis van",
+      units_word: "unit(s).",
+      contact_title: "Uw gegevens",
+      contact_intro: "Vul uw gegevens in. ADVEX analyseert uw aanvraag en bezorgt u een offerte of factuur.",
+      contact_person: "Contactpersoon",
+      name: "Naam *",
+      firstname: "Voornaam *",
+      email: "E-mail *",
+      phone: "Telefoon *",
+      street: "Straat en nummer *",
+      postal: "Postcode *",
+      city: "Stad/gemeente *",
+      billing_address: "Facturatieadres",
+      same_billing: "Zelfde als contactpersoon",
+      billing_name: "Naam / Bedrijfsnaam *",
+      billing_firstname: "Voornaam / Maatschappelijke naam *",
+      vat: "Btw-nummer",
+      remarks: "Eventuele opmerkingen",
+      terms_summary: "Algemene voorwaarden bekijken",
+      terms_title: "Algemene voorwaarden – Dienst voor de samenstelling van een PID",
+      terms_h1: "1. Voorwerp van de opdracht",
+      terms_1: "ADVEX SRL biedt een dienst aan voor de samenstelling van Postinterventiedossiers (PID) op basis van de informatie en documenten die door de klant worden bezorgd.",
+      terms_1b: "De opdracht van ADVEX bestaat met name uit het analyseren van de bezorgde documenten, het structureren van de ontvangen informatie, het compileren van de nuttige elementen en het opstellen van een duidelijk en bruikbaar PID.",
+      terms_h2: "2. Door de klant verstrekte informatie",
+      terms_2: "De klant verbindt zich ertoe correcte, volledige en waarheidsgetrouwe informatie aan ADVEX te bezorgen, evenals alle technische documenten die nuttig zijn voor de samenstelling van het PID.",
+      terms_2b: "De klant blijft als enige verantwoordelijk voor de juistheid van de verstrekte informatie, de volledigheid van de bezorgde documenten en de relevantie van de meegedeelde elementen.",
+      terms_h3: "3. Beperking van aansprakelijkheid",
+      terms_3: "ADVEX stelt het PID uitsluitend op basis van de door de klant bezorgde documenten en informatie samen.",
+      terms_3a: "ADVEX kan niet aansprakelijk worden gesteld voor ontbrekende documenten die niet werden bezorgd.",
+      terms_3b: "ADVEX kan niet aansprakelijk worden gesteld voor foutieve, onvolledige of verouderde informatie.",
+      terms_3c: "ADVEX kan niet aansprakelijk worden gesteld voor fouten of weglatingen in de bezorgde documenten.",
+      terms_3d: "ADVEX kan niet aansprakelijk worden gesteld voor een onvolledig PID als gevolg van ontbrekende informatie.",
+      terms_3e: "De aansprakelijkheid van ADVEX is strikt beperkt tot het correct compileren en structureren van de ontvangen elementen.",
+      terms_h4: "4. Offerteaanvraag",
+      terms_4: "Het verzenden van het aanvraagformulier vormt geen definitieve bestelling en geen contractuele verbintenis vanwege ADVEX. Na ontvangst van de meegedeelde informatie analyseert ADVEX de aanvraag en bezorgt zij de klant een offerte of factuur voor de gevraagde dienst.",
+      terms_h5: "5. Betaling",
+      terms_5: "De opdracht start pas na ontvangst van de volledige betaling van de door ADVEX uitgereikte factuur, tenzij schriftelijk anders overeengekomen.",
+      terms_h6: "6. Beveiligde link",
+      terms_6: "Na ontvangst van de betaling bezorgt ADVEX de klant een beveiligde link waarmee hij de gegevens van het pand kan aanvullen, de nodige documenten kan uploaden en zijn dossier definitief kan overmaken.",
+      terms_h7: "7. Uitvoeringstermijn",
+      terms_7: "De uitvoeringstermijn begint pas te lopen na ontvangst van de volledige betaling en alle noodzakelijke informatie en documenten. Elke vertraging bij het bezorgen van de gevraagde elementen leidt automatisch tot een verlenging van de uitvoeringstermijn.",
+      terms_h8: "8. Persoonsgegevens",
+      terms_8: "De klant geeft ADVEX uitdrukkelijk toestemming om de in het kader van deze opdracht meegedeelde persoonsgegevens te verzamelen, te verwerken en te bewaren.",
+      terms_8b: "Deze gegevens worden uitsluitend gebruikt voor de analyse van de aanvraag, het opstellen van de offerte en facturatie, de samenstelling van het PID en de communicatie met de klant.",
+      terms_8c: "De gegevens worden slechts bewaard gedurende de periode die noodzakelijk is voor de uitvoering van de opdracht en voor de naleving van de wettelijke verplichtingen van ADVEX.",
+      terms_h9: "9. Toepasselijk recht en bevoegde rechtbank",
+      terms_9: "Deze algemene voorwaarden worden beheerst door Belgisch recht. Bij geschillen zijn uitsluitend de rechtbanken van het gerechtelijk arrondissement Brussel bevoegd.",
+      terms_accept: "Ik erken dat ik de algemene voorwaarden heb gelezen en aanvaard, met inbegrip van de toestemming aan ADVEX om mijn persoonsgegevens te verwerken in het kader van de samenstelling van mijn PID.",
+      submit: "Mijn aanvraag verzenden",
+      cancel: "Annuleren",
+      footer_activity: "Veiligheids- en Gezondheidscoördinatie",
+      footer_diu: "PID · Postinterventiedossier",
+      err_required: "Verplicht",
+      err_email: "Gelieve een correct e-mailadres in te voeren",
+      err_phone: "Gelieve een correct telefoonnummer in te voeren",
+      err_postal: "Gelieve een Belgische postcode in te voeren (4 cijfers)",
+      err_terms: "U moet de algemene voorwaarden aanvaarden."
+    }
+  };
+
+  let currentLang = localStorage.getItem("advex-diu-lang") || "fr";
+
+  const options = document.querySelectorAll(".property-option");
+  const buildingQuestions = document.getElementById("buildingQuestions");
+  const otherQuestions = document.getElementById("otherQuestions");
+  const priceBox = document.getElementById("priceBox");
+  const priceTitle = document.getElementById("priceTitle");
+  const priceValue = document.getElementById("priceValue");
+  const priceText = document.getElementById("priceText");
+  const contactBlock = document.getElementById("contactBlock");
+  const unitCount = document.getElementById("unitCount");
+  const scopeRadios = document.querySelectorAll("input[name='buildingScope']");
+  const requestForm = document.getElementById("requestForm");
+  const termsCheck = document.getElementById("termsCheck");
+  const termsError = document.getElementById("termsError");
+
+  let selectedType = null;
+
+  function t(key) {
+    return translations[currentLang][key] || translations.fr[key] || key;
+  }
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    localStorage.setItem("advex-diu-lang", lang);
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const key = element.dataset.i18n;
+      if (translations[lang][key]) element.textContent = translations[lang][key];
+    });
+
+    document.querySelectorAll("[data-placeholder-fr]").forEach((element) => {
+      element.placeholder = element.dataset[`placeholder${lang.charAt(0).toUpperCase() + lang.slice(1)}`] || "";
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((button) => {
+      button.classList.toggle("active", button.dataset.lang === lang);
+    });
+
+    if (selectedType) updateDisplayedPrice();
+    validateAll(false);
+  }
+
+  function showResult(title, value, text) {
+    priceTitle.textContent = title;
+    priceValue.textContent = value;
+    priceText.textContent = text;
+    priceBox.classList.remove("hidden");
+    contactBlock.classList.remove("hidden");
+  }
+
+  function calculateBuildingPrice() {
+    const units = Math.max(parseInt(unitCount.value || "1", 10), 1);
+    const scope = document.querySelector("input[name='buildingScope']:checked").value;
+
+    let price = 0;
+    let label = "";
+
+    if (scope === "commons") {
+      price = 250;
+      label = t("scope_commons");
+    }
+
+    if (scope === "commons_units") {
+      price = 250 + (150 * units);
+      label = t("scope_commons_units");
+    }
+
+    if (scope === "units_only") {
+      price = 150 * units;
+      label = t("scope_units");
+    }
+
+    showResult(t("price_title"), price + " € TVAC", label + " — " + t("units_basis") + " " + units + " " + t("units_word"));
+  }
+
+  function updateDisplayedPrice() {
+    if (selectedType === "appartement") {
+      showResult(t("price_title"), "200 € TVAC", t("apartment_price_text"));
+    }
+    if (selectedType === "maison") {
+      showResult(t("price_title"), "250 € TVAC", t("house_price_text"));
+    }
+    if (selectedType === "immeuble") {
+      calculateBuildingPrice();
+    }
+    if (selectedType === "autres") {
+      showResult(t("custom_quote"), t("on_request"), t("custom_quote_text"));
+    }
+  }
+
+  options.forEach((option) => {
+    option.addEventListener("click", () => {
+      options.forEach((item) => item.classList.remove("active"));
+      option.classList.add("active");
+
+      selectedType = option.dataset.type;
+      buildingQuestions.classList.add("hidden");
+      otherQuestions.classList.add("hidden");
+
+      if (selectedType === "immeuble") buildingQuestions.classList.remove("hidden");
+      if (selectedType === "autres") otherQuestions.classList.remove("hidden");
+
+      updateDisplayedPrice();
+    });
+  });
+
+  unitCount.addEventListener("input", calculateBuildingPrice);
+  scopeRadios.forEach((radio) => radio.addEventListener("change", calculateBuildingPrice));
+
+  const sameBilling = document.getElementById("sameBilling");
+
+  const contactFields = {
+    nom: document.getElementById("contactNom"),
+    prenom: document.getElementById("contactPrenom"),
+    email: document.getElementById("contactEmail"),
+    tel: document.getElementById("contactTel"),
+    rue: document.getElementById("contactRue"),
+    cp: document.getElementById("contactCp"),
+    ville: document.getElementById("contactVille")
+  };
+
+  const billingFields = {
+    nom: document.getElementById("billingNom"),
+    prenom: document.getElementById("billingPrenom"),
+    email: document.getElementById("billingEmail"),
+    tel: document.getElementById("billingTel"),
+    rue: document.getElementById("billingRue"),
+    cp: document.getElementById("billingCp"),
+    ville: document.getElementById("billingVille")
+  };
+
+  function cleanPhone(value) {
+    value = value.replace(/[^0-9+ ]/g, "");
+    value = value.replace(/(?!^)\\+/g, "");
+    return value;
+  }
+
+  function cleanPostalCode(value) {
+    return value.replace(/[^0-9]/g, "").slice(0, 4);
+  }
+
+  function copyContactToBilling() {
+    billingFields.nom.value = contactFields.nom.value;
+    billingFields.prenom.value = contactFields.prenom.value;
+    billingFields.email.value = contactFields.email.value;
+    billingFields.tel.value = contactFields.tel.value;
+    billingFields.rue.value = contactFields.rue.value;
+    billingFields.cp.value = contactFields.cp.value;
+    billingFields.ville.value = contactFields.ville.value;
+    Object.values(billingFields).forEach((field) => validateField(field, false));
+  }
+
+  function toggleBillingLock() {
+    if (sameBilling.checked) {
+      copyContactToBilling();
+      Object.values(billingFields).forEach((field) => field.setAttribute("readonly", "readonly"));
+    } else {
+      Object.values(billingFields).forEach((field) => field.removeAttribute("readonly"));
+    }
+  }
+
+  function getErrorMessage(field) {
+    const value = field.value.trim();
+    const type = field.dataset.validation;
+
+    if (!type) return "";
+
+    if (!value) return t("err_required");
+
+    if (type === "email") {
+      const ok = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
+      if (!ok) return t("err_email");
+    }
+
+    if (type === "phone") {
+      const ok = /^\\+?[0-9 ]{6,20}$/.test(value);
+      if (!ok) return t("err_phone");
+    }
+
+    if (type === "postal") {
+      const ok = /^[0-9]{4}$/.test(value);
+      if (!ok) return t("err_postal");
+    }
+
+    return "";
+  }
+
+  function validateField(field, showEmptyRequired = true) {
+    const errorEl = field.parentElement.querySelector(".error-msg");
+    const message = getErrorMessage(field);
+
+    if (message && (showEmptyRequired || field.value.trim())) {
+      field.classList.add("invalid");
+      if (errorEl) errorEl.textContent = message;
+      return false;
+    }
+
+    field.classList.remove("invalid");
+    if (errorEl) errorEl.textContent = "";
+    return !message;
+  }
+
+  function validateAll(showEmptyRequired = true) {
+    let valid = true;
+    requestForm.querySelectorAll("[data-validation]").forEach((field) => {
+      if (!validateField(field, showEmptyRequired)) valid = false;
+    });
+
+    if (!termsCheck.checked && showEmptyRequired) {
+      termsError.textContent = t("err_terms");
+      valid = false;
+    } else {
+      termsError.textContent = "";
+    }
+
+    return valid;
+  }
+
+  sameBilling.addEventListener("change", toggleBillingLock);
+
+  Object.values(contactFields).forEach((field) => {
+    field.addEventListener("input", () => {
+      if (field.dataset.validation === "phone") field.value = cleanPhone(field.value);
+      if (field.dataset.validation === "postal") field.value = cleanPostalCode(field.value);
+      validateField(field, false);
+      if (sameBilling.checked) copyContactToBilling();
+    });
+    field.addEventListener("blur", () => validateField(field, true));
+  });
+
+  Object.values(billingFields).forEach((field) => {
+    field.addEventListener("input", () => {
+      if (field.dataset.validation === "phone") field.value = cleanPhone(field.value);
+      if (field.dataset.validation === "postal") field.value = cleanPostalCode(field.value);
+      validateField(field, false);
+    });
+    field.addEventListener("blur", () => validateField(field, true));
+  });
+
+  termsCheck.addEventListener("change", () => {
+    termsError.textContent = termsCheck.checked ? "" : t("err_terms");
+  });
+
+  requestForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validateAll(true)) return;
+    alert(currentLang === "nl" ? "Aanvraag klaar om verzonden te worden." : "Demande prête à être envoyée.");
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((button) => {
+    button.addEventListener("click", () => setLanguage(button.dataset.lang));
+  });
+
+  setLanguage(currentLang);
+</script>
+</body>
+</html>
